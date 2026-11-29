@@ -58,12 +58,7 @@ export const dashboardNavGroups: DashboardNavGroup[] = [
     items: [
       { title: "Users", href: "/dashboard/users", icon: TbUsers },
       { title: "Categories", href: "/dashboard/categories", icon: TbCategory },
-      {
-        title: "Analytics",
-        href: "/dashboard/analytics",
-        icon: TbChartBar,
-        comingSoon: true,
-      },
+      { title: "Analytics", href: "/dashboard/analytics", icon: TbChartBar },
     ],
   },
   {
