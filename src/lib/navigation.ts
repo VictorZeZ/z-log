@@ -65,12 +65,7 @@ export const dashboardNavGroups: DashboardNavGroup[] = [
     label: "Account",
     items: [
       { title: "Sessions", href: "/dashboard/sessions", icon: TbDevices },
-      {
-        title: "Settings",
-        href: "/dashboard/settings",
-        icon: TbSettings,
-        comingSoon: true,
-      },
+      { title: "Settings", href: "/dashboard/settings", icon: TbSettings },
     ],
   },
 ];

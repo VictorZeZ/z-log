@@ -2,6 +2,8 @@ import type { ApiError } from "@/types/api/common";
 
 type ErrorDetails = Record<string, unknown>;
 
+type FieldError = { field: string; reason: string };
+
 const DEFAULT_ERROR_MESSAGE = "Something went wrong. Please try again.";
 
 const errorMessageResolvers: Record<
@@ -45,20 +47,25 @@ export function getErrorMessage(error: ApiError): string {
   return resolveMessage ? resolveMessage(error.details) : DEFAULT_ERROR_MESSAGE;
 }
 
+// Handles both validation shapes: a list of errors from the validation
+// pipeline and a single { field, reason } pair thrown by handlers.
 export function getFieldErrors(error: ApiError): Record<string, string> {
   if (error.errorCode !== "VALIDATION_ERROR") {
     return {};
   }
 
-  const errors = error.details?.errors as
-    { field: string; reason: string }[] | undefined;
+  const errors = error.details?.errors as FieldError[] | undefined;
 
-  if (!errors) {
-    return {};
+  if (errors) {
+    return errors.reduce<Record<string, string>>((acc, { field, reason }) => {
+      acc[field] = reason;
+      return acc;
+    }, {});
   }
 
-  return errors.reduce<Record<string, string>>((acc, { field, reason }) => {
-    acc[field] = reason;
-    return acc;
-  }, {});
+  const { field, reason } = error.details ?? {};
+
+  return typeof field === "string" && typeof reason === "string"
+    ? { [field]: reason }
+    : {};
 }
