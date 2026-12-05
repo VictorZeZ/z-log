@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 export const quicksand = localFont({
   src: [
     {
-      path: "../../public/fonts/Quicksand/Quicksand-VariableFont_wght.ttf",
+      path: "../../public/fonts/Quicksand/Quicksand-VariableFont.woff2",
       weight: "300 700",
       style: "normal",
     },
@@ -15,7 +15,7 @@ export const quicksand = localFont({
 export const inter = localFont({
   src: [
     {
-      path: "../../public/fonts/Inter/Inter-VariableFont_opsz,wght.ttf",
+      path: "../../public/fonts/Inter/Inter-VariableFont.woff2",
       weight: "100 900",
       style: "normal",
     },
@@ -27,7 +27,7 @@ export const inter = localFont({
 export const roboto = localFont({
   src: [
     {
-      path: "../../public/fonts/Roboto/Roboto-VariableFont_wdth,wght.ttf",
+      path: "../../public/fonts/Roboto/Roboto-VariableFont.woff2",
       weight: "100 900",
       style: "normal",
     },
@@ -39,7 +39,7 @@ export const roboto = localFont({
 export const spaceGrotesk = localFont({
   src: [
     {
-      path: "../../public/fonts/SpaceGrotesk/SpaceGrotesk-VariableFont_wght.ttf",
+      path: "../../public/fonts/SpaceGrotesk/SpaceGrotesk-VariableFont.woff2",
       weight: "300 700",
       style: "normal",
     },
