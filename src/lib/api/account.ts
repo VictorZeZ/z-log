@@ -6,6 +6,8 @@ import type {
   ConfirmChangeEmailResponse,
   ConfirmEmailChangeRequest,
   ConfirmNewEmailResponse,
+  DeleteAccountRequest,
+  DeleteAccountResponse,
   GetUserByIdResponse,
   PendingEmailChange,
   RequestEmailChangeRequest,
@@ -46,6 +48,15 @@ export async function setTwoFactor(
 ): Promise<SetTwoFactorResponse> {
   return apiClient<SetTwoFactorResponse>("/account/me/two-factor", {
     method: "PUT",
+    body: payload,
+  });
+}
+
+export async function deleteAccount(
+  payload: DeleteAccountRequest,
+): Promise<DeleteAccountResponse> {
+  return apiClient<DeleteAccountResponse>("/account/me", {
+    method: "DELETE",
     body: payload,
   });
 }

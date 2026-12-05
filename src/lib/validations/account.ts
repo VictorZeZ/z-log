@@ -60,8 +60,8 @@ export type RequestEmailChangeFormValues = z.infer<
   typeof requestEmailChangeSchema
 >;
 
-export const disableTwoFactorSchema = z.object({
+export const confirmPasswordSchema = z.object({
   currentPassword: z.string().min(1, "Current password is required."),
 });
 
-export type DisableTwoFactorFormValues = z.infer<typeof disableTwoFactorSchema>;
+export type ConfirmPasswordFormValues = z.infer<typeof confirmPasswordSchema>;

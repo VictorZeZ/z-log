@@ -1,7 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -9,11 +7,9 @@ import { PasswordInput } from "@/components/shared/PasswordInput";
 import { DashboardPanel } from "@/components/pages/dashboard/shared/DashboardPanel";
 import { Button } from "@/components/ui/button";
 import { useChangePassword } from "@/hooks/api/useChangePassword";
-import { clearAuthCookies } from "@/lib/api/client";
+import { useEndSession } from "@/hooks/useEndSession";
 import { handleApiError } from "@/lib/api/errorHandler";
 import { applyServerFieldErrors } from "@/lib/api/formErrors";
-import { useAppDispatch } from "@/lib/store/hooks";
-import { clearUser } from "@/lib/store/userSlice";
 import {
   changePasswordSchema,
   type ChangePasswordFormValues,
@@ -21,9 +17,7 @@ import {
 import { SettingsField } from "./SettingsField";
 
 export function PasswordPanel() {
-  const router = useRouter();
-  const dispatch = useAppDispatch();
-  const queryClient = useQueryClient();
+  const endSession = useEndSession();
   const { mutate: changePassword, isPending } = useChangePassword();
 
   const {
@@ -39,14 +33,6 @@ export function PasswordPanel() {
       confirmNewPassword: "",
     },
   });
-
-  // The backend revokes every refresh token, including this session's.
-  const endSession = () => {
-    clearAuthCookies();
-    dispatch(clearUser());
-    queryClient.removeQueries();
-    router.replace("/login");
-  };
 
   const onSubmit = ({
     currentPassword,

@@ -73,6 +73,14 @@ export type SetTwoFactorResponse = {
   twoFactorEnabled: boolean;
 };
 
+export type DeleteAccountRequest = {
+  currentPassword: string;
+};
+
+export type DeleteAccountResponse = {
+  success: boolean;
+};
+
 export type RequestEmailChangeRequest = {
   newEmail: string;
   currentPassword: string;

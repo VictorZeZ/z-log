@@ -18,7 +18,7 @@ import { useRefreshAccount } from "@/hooks/api/useRefreshAccount";
 import { useSetTwoFactor } from "@/hooks/api/useSetTwoFactor";
 import { handleApiError } from "@/lib/api/errorHandler";
 import { cn } from "@/lib/utils";
-import { DisableTwoFactorDialog } from "./DisableTwoFactorDialog";
+import { PasswordConfirmDialog } from "./PasswordConfirmDialog";
 
 type TwoFactorPanelProps = {
   enabled: boolean;
@@ -37,6 +37,23 @@ export function TwoFactorPanel({ enabled }: TwoFactorPanelProps) {
         onSuccess: () => toast.success("Two-factor authentication enabled."),
         onError: handleApiError,
         onSettled: refreshAccount,
+      },
+    );
+  };
+
+  const handleDisable = (
+    currentPassword: string,
+    onError: (error: unknown) => void,
+  ) => {
+    setTwoFactor(
+      { twoFactor: false, currentPassword },
+      {
+        onSuccess: () => {
+          toast.success("Two-factor authentication disabled.");
+          refreshAccount();
+          setIsDisableOpen(false);
+        },
+        onError,
       },
     );
   };
@@ -92,9 +109,14 @@ export function TwoFactorPanel({ enabled }: TwoFactorPanelProps) {
         </AlertDialogContent>
       </AlertDialog>
 
-      <DisableTwoFactorDialog
+      <PasswordConfirmDialog
         open={isDisableOpen}
         onOpenChange={setIsDisableOpen}
+        title="Disable two-factor authentication?"
+        description="Your account will be protected by your password only. Enter your current password to confirm."
+        confirmLabel="Disable"
+        isPending={isPending}
+        onConfirm={handleDisable}
       />
     </DashboardPanel>
   );

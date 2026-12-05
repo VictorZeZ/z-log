@@ -2,6 +2,7 @@
 
 import { DashboardPageHeading } from "@/components/pages/dashboard/shared/DashboardPageHeading";
 import { useAppSelector } from "@/lib/store/hooks";
+import { DangerZonePanel } from "./DangerZonePanel";
 import { EmailPanel } from "./EmailPanel";
 import { PasswordPanel } from "./PasswordPanel";
 import { ProfilePanel } from "./ProfilePanel";
@@ -30,6 +31,7 @@ export function DashboardSettings() {
         />
         <PasswordPanel />
         <TwoFactorPanel enabled={user.twoFactorEnabled} />
+        <DangerZonePanel level={user.level} />
       </div>
     </>
   );
