@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Dot, User } from "lucide-react";
 import { TbMenu2 } from "react-icons/tb";
 import { Shimmer } from "@shimmer-from-structure/react";
+import { ProfileDialog } from "@/components/shared/ProfileDialog";
 import { Accordion } from "@/components/ui/accordion";
 import {
   Sheet,
@@ -28,6 +30,7 @@ import { ThemeSection } from "./ThemeSection";
 export function SiteNav() {
   const user = useAppSelector((state) => state.user.data);
   const isLoading = useAppSelector((state) => state.user.isLoading);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   const canAccessPosts = Boolean(
     user && isUserLevelAtLeast(user.level, UserLevel.Author),
@@ -89,13 +92,17 @@ export function SiteNav() {
             <div className="bg-border/50 -mx-1 h-px" />
 
             <Accordion type="multiple">
-              {user && <AccountSection />}
+              {user && (
+                <AccountSection onOpenProfile={() => setIsProfileOpen(true)} />
+              )}
               {canAccessPosts && <PostsSection />}
               <ThemeSection />
             </Accordion>
           </div>
         </SheetContent>
       </Sheet>
+
+      <ProfileDialog open={isProfileOpen} onOpenChange={setIsProfileOpen} />
     </div>
   );
 }

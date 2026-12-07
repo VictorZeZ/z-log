@@ -24,6 +24,8 @@ import { PostPreviewModal } from "./PostPreviewModal";
 import { CancelConfirmDialog } from "./CancelConfirmDialog";
 import { PostStatus } from "@/types/api/post";
 
+const DASHBOARD_HREF = "/dashboard";
+
 const emptyValues: CreatePostFormValues = {
   title: "",
   summary: "",
@@ -117,7 +119,7 @@ export function CreatePostForm() {
     createDraft(formValues, {
       onSuccess: () => {
         toast.success("Draft saved.");
-        router.push("/");
+        router.push(DASHBOARD_HREF);
       },
       onError: applyServerFieldErrors,
     });
@@ -193,7 +195,7 @@ export function CreatePostForm() {
       <CancelConfirmDialog
         open={isCancelDialogOpen}
         onOpenChange={setIsCancelDialogOpen}
-        onConfirm={() => router.push("/")}
+        onConfirm={() => router.push(DASHBOARD_HREF)}
       />
     </div>
   );
