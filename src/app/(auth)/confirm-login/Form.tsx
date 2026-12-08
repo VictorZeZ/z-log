@@ -9,18 +9,16 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { useConfirmLogin } from "@/hooks/api/useConfirmLogin";
 import { useResendLoginVerificationCode } from "@/hooks/api/useResendLoginVerificationCode";
+import { useStartSession } from "@/hooks/useStartSession";
 import { handleApiError } from "@/lib/api/errorHandler";
 import { secondsUntil } from "@/lib/utils";
-import { useQueryClient } from "@tanstack/react-query";
-import { currentUserQueryKey } from "@/hooks/api/useCurrentUser";
-import { getCurrentUser } from "@/lib/api/account";
 
 const CODE_LENGTH = 6;
 const DEFAULT_COUNTDOWN_SECONDS = 60;
 
 export default function Form() {
   const router = useRouter();
-  const queryClient = useQueryClient();
+  const startSession = useStartSession();
   const searchParams = useSearchParams();
 
   const [challengeId, setChallengeId] = useState(
@@ -84,12 +82,7 @@ export default function Form() {
       {
         onSuccess: () => {
           toast.success("Logged in successfully.");
-          queryClient
-            .fetchQuery({
-              queryKey: currentUserQueryKey,
-              queryFn: getCurrentUser,
-            })
-            .catch(() => undefined);
+          startSession();
           router.push("/");
         },
         onError: handleApiError,

@@ -12,15 +12,13 @@ import { toast } from "sonner";
 import { loginSchema, type LoginFormValues } from "@/lib/validations/auth";
 import { useLogin } from "@/hooks/api/useLogin";
 import { useResendRegistrationCode } from "@/hooks/api/useResendRegistrationCode";
+import { useStartSession } from "@/hooks/useStartSession";
 import { ApiError } from "@/types/api/common";
 import { handleApiError } from "@/lib/api/errorHandler";
-import { useQueryClient } from "@tanstack/react-query";
-import { currentUserQueryKey } from "@/hooks/api/useCurrentUser";
-import { getCurrentUser } from "@/lib/api/account";
 
 export default function Form() {
   const router = useRouter();
-  const queryClient = useQueryClient();
+  const startSession = useStartSession();
   const { mutate: loginUser, isPending } = useLogin();
   const { mutate: resendRegistrationCode } = useResendRegistrationCode();
 
@@ -82,12 +80,7 @@ export default function Form() {
         }
 
         toast.success("Logged in successfully.");
-        queryClient
-          .fetchQuery({
-            queryKey: currentUserQueryKey,
-            queryFn: getCurrentUser,
-          })
-          .catch(() => undefined);
+        startSession();
         router.push("/");
       },
       onError: (error) => {

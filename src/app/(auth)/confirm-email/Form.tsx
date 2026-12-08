@@ -9,18 +9,16 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { useConfirmEmail } from "@/hooks/api/useConfirmEmail";
 import { useResendRegistrationCode } from "@/hooks/api/useResendRegistrationCode";
+import { useStartSession } from "@/hooks/useStartSession";
 import { handleApiError } from "@/lib/api/errorHandler";
 import { secondsUntil } from "@/lib/utils";
-import { useQueryClient } from "@tanstack/react-query";
-import { currentUserQueryKey } from "@/hooks/api/useCurrentUser";
-import { getCurrentUser } from "@/lib/api/account";
 
 const CODE_LENGTH = 6;
 const DEFAULT_COUNTDOWN_SECONDS = 60;
 
 export default function Form() {
   const router = useRouter();
-  const queryClient = useQueryClient();
+  const startSession = useStartSession();
   const searchParams = useSearchParams();
 
   const email = searchParams.get("email");
@@ -79,12 +77,7 @@ export default function Form() {
       {
         onSuccess: () => {
           toast.success("Email confirmed successfully.");
-          queryClient
-            .fetchQuery({
-              queryKey: currentUserQueryKey,
-              queryFn: getCurrentUser,
-            })
-            .catch(() => undefined);
+          startSession();
           router.push("/");
         },
         onError: handleApiError,
