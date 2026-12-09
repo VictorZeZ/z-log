@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
-import { primaryNavLinks } from "@/lib/navigation";
+import { getPathMatch, primaryNavLinks } from "@/lib/navigation";
 
 function Navigation() {
   const pathname = usePathname();
@@ -11,17 +11,21 @@ function Navigation() {
   return (
     <div className="flex h-full items-center gap-6 text-sm">
       {primaryNavLinks.map((link) => {
-        const active = pathname === link.href;
+        const match = getPathMatch(pathname, link.href);
+        const active = match !== "none";
+        const isCurrentPage = match === "exact";
 
         return (
           <Link
             key={link.href}
-            href={active ? "#" : link.href}
-            aria-disabled={active}
+            href={isCurrentPage ? "#" : link.href}
+            aria-disabled={isCurrentPage}
+            aria-current={isCurrentPage ? "page" : active ? "true" : undefined}
             tabIndex={-1}
             className={clsx(
               "duration-200 outline-none",
-              active && "text-indigo-zero pointer-events-none",
+              active && "text-indigo-zero",
+              isCurrentPage && "pointer-events-none",
               !active && "text-foreground opacity-60 hover:opacity-100",
             )}
           >

@@ -14,6 +14,23 @@ export type NavLink = {
   href: string;
 };
 
+export type PathMatch = "exact" | "section" | "none";
+
+// "exact" means the current page is the link target itself, "section" means
+// it is a sub-route of the target. The root link only ever matches exactly,
+// otherwise it would be active on every page.
+export function getPathMatch(pathname: string, href: string): PathMatch {
+  if (pathname === href) {
+    return "exact";
+  }
+
+  if (href !== "/" && pathname.startsWith(`${href}/`)) {
+    return "section";
+  }
+
+  return "none";
+}
+
 export const primaryNavLinks: NavLink[] = [
   {
     title: "Feed",

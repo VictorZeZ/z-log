@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { NavItem } from "@/components/layout/SiteNav/NavItem";
 import { useAppSelector } from "@/lib/store/hooks";
-import { dashboardNavGroups } from "@/lib/navigation";
+import { dashboardNavGroups, getPathMatch } from "@/lib/navigation";
 import {
   UserLevel,
   isUserLevelAtLeast,
@@ -17,7 +17,9 @@ type DashboardNavProps = {
 };
 
 function isActive(pathname: string, href: string): boolean {
-  return href === OVERVIEW_HREF ? pathname === href : pathname.startsWith(href);
+  const match = getPathMatch(pathname, href);
+
+  return href === OVERVIEW_HREF ? match === "exact" : match !== "none";
 }
 
 export function DashboardNav({ onNavigate }: DashboardNavProps) {
