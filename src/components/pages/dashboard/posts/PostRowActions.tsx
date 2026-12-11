@@ -8,34 +8,32 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type {
-  ChangePostStatusAction,
-  PostSummaryResponse,
-} from "@/types/api/post";
-import type { PostPermissions } from "./postPermissions";
+import type { ChangePostStatusAction } from "@/types/api/post";
+import type { ManagedPost, PostPermissions } from "./postPermissions";
 import { POST_STATUS_ACTIONS } from "./postStatusActions";
 
 type PostRowActionsProps = {
-  post: PostSummaryResponse;
+  post: ManagedPost;
   permissions: PostPermissions;
   isBusy: boolean;
-  onChangeStatus: (
-    post: PostSummaryResponse,
-    action: ChangePostStatusAction,
-  ) => void;
-  onPublish: (post: PostSummaryResponse) => void;
-  onDelete: (post: PostSummaryResponse) => void;
+  showView?: boolean;
+  onChangeStatus: (post: ManagedPost, action: ChangePostStatusAction) => void;
+  onPublish: (post: ManagedPost) => void;
+  onDelete: (post: ManagedPost) => void;
 };
 
 export function PostRowActions({
   post,
   permissions,
   isBusy,
+  showView = true,
   onChangeStatus,
   onPublish,
   onDelete,
 }: PostRowActionsProps) {
   const { statusActions, canPublish, canDelete } = permissions;
+  const hasItemsBeforeDelete =
+    showView || canPublish || statusActions.length > 0;
 
   return (
     <DropdownMenu>
@@ -50,12 +48,14 @@ export function PostRowActions({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem asChild>
-          <Link href={`/post/${post.slug}`}>
-            <Eye />
-            View
-          </Link>
-        </DropdownMenuItem>
+        {showView && (
+          <DropdownMenuItem asChild>
+            <Link href={`/post/${post.slug}`}>
+              <Eye />
+              View
+            </Link>
+          </DropdownMenuItem>
+        )}
 
         {canPublish && (
           <DropdownMenuItem onClick={() => onPublish(post)}>
@@ -80,7 +80,7 @@ export function PostRowActions({
 
         {canDelete && (
           <>
-            <DropdownMenuSeparator />
+            {hasItemsBeforeDelete && <DropdownMenuSeparator />}
             <DropdownMenuItem
               variant="destructive"
               onClick={() => onDelete(post)}

@@ -6,13 +6,14 @@ import { notFound, useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import DOMPurify from "isomorphic-dompurify";
 import { toast } from "sonner";
+import { ChangePostStatusDialog } from "@/components/pages/dashboard/posts/ChangePostStatusDialog";
+import { DeletePostDialog } from "@/components/pages/dashboard/posts/DeletePostDialog";
+import { getPostPermissions } from "@/components/pages/dashboard/posts/postPermissions";
 import { usePostBySlug } from "@/hooks/api/usePostBySlug";
-import { useDeletePost } from "@/hooks/api/useDeletePost";
+import { usePostManagement } from "@/hooks/usePostManagement";
 import { useAppSelector } from "@/lib/store/hooks";
-import { handleApiError } from "@/lib/api/errorHandler";
 import { estimateReadingTime } from "@/lib/utils";
 import { ApiError } from "@/types/api/common";
-import { UserLevel, isUserLevelAtLeast } from "@/types/api/account";
 import { PostDetailsSkeleton } from "./PostDetailsSkeleton";
 import { PostDetailsError } from "./PostDetailsError";
 import { PostMeta } from "./PostMeta";
@@ -37,7 +38,18 @@ export function PostDetails({ slug }: PostDetailsProps) {
     error,
     refetch,
   } = usePostBySlug(slug);
-  const { mutate: removePost, isPending: isDeleting } = useDeletePost();
+  const {
+    busyPostId,
+    statusChange,
+    postToDelete,
+    requestStatusChange,
+    requestDelete,
+    closeStatusChange,
+    closeDelete,
+    confirmStatusChange,
+    confirmDelete,
+    publish,
+  } = usePostManagement({ onDeleted: () => router.push("/") });
 
   if (isLoading) {
     return <PostDetailsSkeleton />;
@@ -57,24 +69,9 @@ export function PostDetails({ slug }: PostDetailsProps) {
 
   const cleanContent = DOMPurify.sanitize(post.content);
   const readMinutes = estimateReadingTime(post.content);
-
-  const canManage =
-    Boolean(currentUser) &&
-    (currentUser!.id === post.authorId ||
-      isUserLevelAtLeast(currentUser!.level, UserLevel.Admin));
-
-  const handleDelete = () => {
-    const confirmed = window.confirm("Delete this post? This can't be undone.");
-    if (!confirmed) return;
-
-    removePost(post.id, {
-      onSuccess: () => {
-        toast.success("Post deleted.");
-        router.push("/");
-      },
-      onError: handleApiError,
-    });
-  };
+  const permissions = currentUser
+    ? getPostPermissions(post, currentUser)
+    : null;
 
   const handleShare = async () => {
     const url = window.location.href;
@@ -97,53 +94,69 @@ export function PostDetails({ slug }: PostDetailsProps) {
   };
 
   return (
-    <article className="mt-6 flex w-full shrink-0 flex-col gap-6 px-4 sm:mt-10 xl:w-6xl xl:px-0">
-      <Link
-        href="/"
-        className="text-slate-zero hover:text-foreground flex w-fit items-center gap-1.5 text-sm duration-150"
-      >
-        <ArrowLeft size={16} />
-        Back to feed
-      </Link>
+    <>
+      <article className="mt-6 flex w-full shrink-0 flex-col gap-6 px-4 sm:mt-10 xl:w-6xl xl:px-0">
+        <Link
+          href="/"
+          className="text-slate-zero hover:text-foreground flex w-fit items-center gap-1.5 text-sm duration-150"
+        >
+          <ArrowLeft size={16} />
+          Back to feed
+        </Link>
 
-      <PostMeta post={post} readMinutes={readMinutes} />
+        <PostMeta post={post} readMinutes={readMinutes} />
 
-      <h1 className="font-space-grotesk text-4xl leading-tight font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-slate-200">
-        {post.title}
-      </h1>
+        <h1 className="font-space-grotesk text-4xl leading-tight font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl dark:text-slate-200">
+          {post.title}
+        </h1>
 
-      <PostAuthorBar
-        post={post}
-        canManage={canManage}
-        isDeleting={isDeleting}
-        onShare={handleShare}
-        onDelete={handleDelete}
+        <PostAuthorBar
+          post={post}
+          permissions={permissions}
+          isBusy={busyPostId === post.id}
+          onShare={handleShare}
+          onPublish={publish}
+          onChangeStatus={requestStatusChange}
+          onDelete={requestDelete}
+        />
+
+        {post.titleImageUrl && (
+          <div className="relative aspect-video w-full overflow-hidden rounded-3xl border shadow-md">
+            <Image
+              src={post.titleImageUrl}
+              alt={post.title}
+              fill
+              sizes="(min-width: 1280px) 1152px, 100vw"
+              className="object-cover"
+              priority
+            />
+          </div>
+        )}
+
+        <PostContent html={cleanContent} />
+
+        <PostTags tags={post.tags} />
+
+        <SimilarPostsSection tags={post.tags} excludeSlug={post.slug} />
+
+        <AuthorPostsSection
+          authorId={post.authorId}
+          authorFullName={post.authorFullName}
+          excludeSlug={post.slug}
+        />
+      </article>
+
+      <ChangePostStatusDialog
+        target={statusChange}
+        onOpenChange={(open) => !open && closeStatusChange()}
+        onConfirm={confirmStatusChange}
       />
 
-      {post.titleImageUrl && (
-        <div className="relative aspect-video w-full overflow-hidden rounded-3xl border shadow-md">
-          <Image
-            src={post.titleImageUrl}
-            alt={post.title}
-            fill
-            sizes="(min-width: 1280px) 1152px, 100vw"
-            className="object-cover"
-            priority
-          />
-        </div>
-      )}
-
-      <PostContent html={cleanContent} />
-
-      <PostTags tags={post.tags} />
-
-      <SimilarPostsSection tags={post.tags} excludeSlug={post.slug} />
-
-      <AuthorPostsSection
-        authorId={post.authorId}
-        authorFullName={post.authorFullName}
-        excludeSlug={post.slug}
+      <DeletePostDialog
+        post={postToDelete}
+        onOpenChange={(open) => !open && closeDelete()}
+        onConfirm={confirmDelete}
       />
-    </article>
+    </>
   );
 }

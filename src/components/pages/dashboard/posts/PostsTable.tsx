@@ -15,7 +15,11 @@ import {
   type ChangePostStatusAction,
   type PostSummaryResponse,
 } from "@/types/api/post";
-import { getPostPermissions, type PostViewer } from "./postPermissions";
+import {
+  getPostPermissions,
+  type ManagedPost,
+  type PostViewer,
+} from "./postPermissions";
 import { PostRowActions } from "./PostRowActions";
 
 const headClassName =
@@ -25,12 +29,9 @@ type PostsTableProps = {
   posts: PostSummaryResponse[];
   viewer: PostViewer;
   busyPostId?: string;
-  onChangeStatus: (
-    post: PostSummaryResponse,
-    action: ChangePostStatusAction,
-  ) => void;
-  onPublish: (post: PostSummaryResponse) => void;
-  onDelete: (post: PostSummaryResponse) => void;
+  onChangeStatus: (post: ManagedPost, action: ChangePostStatusAction) => void;
+  onPublish: (post: ManagedPost) => void;
+  onDelete: (post: ManagedPost) => void;
 };
 
 export function PostsTable({

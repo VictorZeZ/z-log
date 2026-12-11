@@ -10,14 +10,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import type {
-  ChangePostStatusAction,
-  PostSummaryResponse,
-} from "@/types/api/post";
+import type { ChangePostStatusAction } from "@/types/api/post";
+import type { ManagedPost } from "./postPermissions";
 import { POST_STATUS_ACTIONS } from "./postStatusActions";
 
 export type PostStatusChangeTarget = {
-  post: PostSummaryResponse;
+  post: ManagedPost;
   action: ChangePostStatusAction;
 };
 

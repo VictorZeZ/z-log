@@ -10,10 +10,10 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import type { PostSummaryResponse } from "@/types/api/post";
+import type { ManagedPost } from "./postPermissions";
 
 type DeletePostDialogProps = {
-  post: PostSummaryResponse | null;
+  post: ManagedPost | null;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
 };

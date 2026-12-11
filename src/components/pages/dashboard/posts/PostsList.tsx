@@ -10,11 +10,8 @@ import { getErrorMessage } from "@/lib/api/errorMessages";
 import { cn } from "@/lib/utils";
 import { UserLevel, isUserLevelAtLeast } from "@/types/api/account";
 import { ApiError } from "@/types/api/common";
-import type {
-  ChangePostStatusAction,
-  PostSummaryResponse,
-} from "@/types/api/post";
-import type { PostViewer } from "./postPermissions";
+import type { ChangePostStatusAction } from "@/types/api/post";
+import type { ManagedPost, PostViewer } from "./postPermissions";
 import { PostsTable } from "./PostsTable";
 import { PostsToolbar } from "./PostsToolbar";
 
@@ -26,12 +23,9 @@ const buildHref = () => "#";
 type PostsListProps = {
   viewer: PostViewer;
   busyPostId?: string;
-  onChangeStatus: (
-    post: PostSummaryResponse,
-    action: ChangePostStatusAction,
-  ) => void;
-  onPublish: (post: PostSummaryResponse) => void;
-  onDelete: (post: PostSummaryResponse) => void;
+  onChangeStatus: (post: ManagedPost, action: ChangePostStatusAction) => void;
+  onPublish: (post: ManagedPost) => void;
+  onDelete: (post: ManagedPost) => void;
 };
 
 export function PostsList({

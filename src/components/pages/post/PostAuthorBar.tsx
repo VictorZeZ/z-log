@@ -1,23 +1,41 @@
-import { Share2 } from "lucide-react";
+import { Pencil, Send, Share2 } from "lucide-react";
+import type {
+  ManagedPost,
+  PostPermissions,
+} from "@/components/pages/dashboard/posts/postPermissions";
+import { PostRowActions } from "@/components/pages/dashboard/posts/PostRowActions";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/lib/utils";
-import type { GetPostBySlugResponse } from "@/types/api/post";
+import type {
+  ChangePostStatusAction,
+  GetPostBySlugResponse,
+} from "@/types/api/post";
 
 type PostAuthorBarProps = {
   post: GetPostBySlugResponse;
-  canManage: boolean;
-  isDeleting: boolean;
+  // Null for visitors who are not signed in.
+  permissions: PostPermissions | null;
+  isBusy: boolean;
   onShare: () => void;
-  onDelete: () => void;
+  onPublish: (post: ManagedPost) => void;
+  onChangeStatus: (post: ManagedPost, action: ChangePostStatusAction) => void;
+  onDelete: (post: ManagedPost) => void;
 };
 
 export function PostAuthorBar({
   post,
-  canManage,
-  isDeleting,
+  permissions,
+  isBusy,
   onShare,
+  onPublish,
+  onChangeStatus,
   onDelete,
 }: PostAuthorBarProps) {
+  // Publishing has its own primary button, so the menu never repeats it.
+  const menuPermissions = permissions
+    ? { ...permissions, canPublish: false }
+    : null;
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 border-y py-4">
       <div className="flex items-center gap-3">
@@ -40,26 +58,38 @@ export function PostAuthorBar({
           Share
         </Button>
 
-        {canManage && (
-          <>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled
-              title="Editing is coming soon"
-            >
-              Edit
-            </Button>
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={onDelete}
-              disabled={isDeleting}
-            >
-              Delete
-            </Button>
-          </>
+        {permissions?.canPublish && (
+          <Button size="sm" onClick={() => onPublish(post)} disabled={isBusy}>
+            <Send className="size-4" />
+            Publish
+          </Button>
         )}
+
+        {permissions?.canEdit && (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled
+            title="Editing is coming soon"
+          >
+            <Pencil className="size-4" />
+            Edit
+          </Button>
+        )}
+
+        {menuPermissions &&
+          (menuPermissions.statusActions.length > 0 ||
+            menuPermissions.canDelete) && (
+            <PostRowActions
+              post={post}
+              permissions={menuPermissions}
+              isBusy={isBusy}
+              showView={false}
+              onChangeStatus={onChangeStatus}
+              onPublish={onPublish}
+              onDelete={onDelete}
+            />
+          )}
       </div>
     </div>
   );
